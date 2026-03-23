@@ -12,88 +12,56 @@ const revealObserver = new IntersectionObserver(
 document.querySelectorAll(".reveal").forEach((section) => revealObserver.observe(section));
 
 const pageProgressFill = document.getElementById("pageProgressFill");
-let progressSources = [];
 
-function isScrollableElement(element) {
-  if (!element) return false;
-  const style = window.getComputedStyle(element);
-  const overflowY = style.overflowY;
-  const canScroll = overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay";
-  return canScroll && element.scrollHeight > element.clientHeight + 2;
-}
+function getDocumentScrollMetrics() {
+  const docEl = document.documentElement;
+  const body = document.body;
 
-function collectProgressSources() {
-  const sources = [];
+  const top =
+    window.scrollY ??
+    window.pageYOffset ??
+    docEl.scrollTop ??
+    body?.scrollTop ??
+    0;
 
-  const root = document.scrollingElement || document.documentElement;
-  if (root) {
-    sources.push({
-      type: "root",
-      node: root,
-      getTop: () => root.scrollTop || 0,
-      getMax: () => Math.max(0, root.scrollHeight - root.clientHeight)
-    });
-  }
+  const scrollHeight = Math.max(
+    docEl.scrollHeight || 0,
+    body?.scrollHeight || 0
+  );
 
-  document.querySelectorAll("main, .layout, .right-panel, section, aside").forEach((node) => {
-    if (!isScrollableElement(node)) return;
-    sources.push({
-      type: "element",
-      node,
-      getTop: () => node.scrollTop || 0,
-      getMax: () => Math.max(0, node.scrollHeight - node.clientHeight)
-    });
-  });
+  const clientHeight =
+    window.innerHeight ||
+    docEl.clientHeight ||
+    body?.clientHeight ||
+    1;
 
-  return sources;
+  return {
+    top,
+    max: Math.max(0, scrollHeight - clientHeight)
+  };
 }
 
 function updatePageProgress() {
   if (!pageProgressFill) return;
-  if (!progressSources.length) progressSources = collectProgressSources();
-
-  let active = progressSources[0];
-  progressSources.forEach((source) => {
-    if (!active || source.getTop() > active.getTop()) active = source;
-  });
-
-  if (!active) {
-    pageProgressFill.style.width = "0%";
-    return;
-  }
-
-  const maxScroll = active.getMax();
-  const top = active.getTop();
+  const { top, max: maxScroll } = getDocumentScrollMetrics();
   const percent = maxScroll > 0 ? (top / maxScroll) * 100 : 0;
   pageProgressFill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
 }
 
-function bindProgressEvents() {
-  progressSources = collectProgressSources();
-  progressSources.forEach((source) => {
-    if (source.type === "element") {
-      source.node.addEventListener("scroll", updatePageProgress, { passive: true });
-    }
-  });
-}
-
 window.addEventListener("scroll", updatePageProgress, { passive: true });
 window.addEventListener("resize", () => {
-  bindProgressEvents();
   updatePageProgress();
 });
+window.addEventListener("orientationchange", updatePageProgress);
 window.addEventListener("hashchange", updatePageProgress);
 window.addEventListener("load", () => {
-  bindProgressEvents();
   updatePageProgress();
 });
 document.addEventListener("DOMContentLoaded", () => {
-  bindProgressEvents();
   updatePageProgress();
 });
 requestAnimationFrame(updatePageProgress);
 setTimeout(() => {
-  bindProgressEvents();
   updatePageProgress();
 }, 80);
 
@@ -284,8 +252,7 @@ const galleryNext = document.querySelector("[data-gallery-next]");
 const galleryItems = [
   { src: "assets/campaign-creative-01.png", caption: "Creative Preview 1" },
   { src: "assets/campaign-creative-02.png", caption: "Creative Preview 2" },
-  { src: "assets/campaign-creative-03.png", caption: "Creative Preview 3" },
-  { src: "assets/campaign-creative-04.png", caption: "Creative Preview 4" }
+  { src: "assets/campaign-creative-03.png", caption: "Creative Preview 3" }
 ];
 
 let currentGalleryIndex = 0;
@@ -370,3 +337,29 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "ArrowLeft") renderGallery(currentGalleryIndex - 1);
   if (event.key === "ArrowRight") renderGallery(currentGalleryIndex + 1);
 });
+
+const contactForm = document.querySelector(".contact-form");
+
+if (contactForm) {
+  contactForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(contactForm);
+    const name = String(formData.get("name") || "").trim();
+    const email = String(formData.get("email") || "").trim();
+    const message = String(formData.get("message") || "").trim();
+
+    if (!name || !email || !message) {
+      alert("Please fill in all fields before submitting.");
+      return;
+    }
+
+    const recipient = "kanu00231@gmail.com";
+    const subject = encodeURIComponent(`Portfolio Contact from ${name}`);
+    const body = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
+    );
+
+    window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
+  });
+}

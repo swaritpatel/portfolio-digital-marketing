@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kanu Priya | Hybrid Marketer Portfolio</title>
+    <title>Kanu Priya | Digital Marketer Portfolio</title>
     <meta
       name="description"
-      content="Kanu Priya - Hybrid marketer blending performance campaigns with brand storytelling."
+      content="Kanu Priya - Digital marketer portfolio blending performance campaigns with brand storytelling."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -98,7 +98,6 @@
                     <img src="assets/campaign-creative-01.png" alt="Campaign creative 1" />
                     <img src="assets/campaign-creative-02.png" alt="Campaign creative 2" />
                     <img src="assets/campaign-creative-03.png" alt="Campaign creative 3" />
-                    <img src="assets/campaign-creative-04.png" alt="Campaign creative 4" />
                   </div>
                 </div>
                 <button class="campaign-slider-nav next" type="button" aria-label="Next campaign image" data-campaign-next>
@@ -108,7 +107,6 @@
                   <button class="campaign-slider-dot active" type="button" data-campaign-dot="0"></button>
                   <button class="campaign-slider-dot" type="button" data-campaign-dot="1"></button>
                   <button class="campaign-slider-dot" type="button" data-campaign-dot="2"></button>
-                  <button class="campaign-slider-dot" type="button" data-campaign-dot="3"></button>
                 </div>
               </div>
               <button class="gallery-open-cta" aria-label="open gallery" data-gallery-open><i class="fa-solid fa-arrow-right"></i></button>
@@ -284,15 +282,15 @@
           <form class="contact-form">
             <label>
               Name
-              <input type="text" placeholder="Your Name" />
+              <input type="text" name="name" placeholder="Your Name" required />
             </label>
             <label>
               Email
-              <input type="email" placeholder="Your@email.com" />
+              <input type="email" name="email" placeholder="Your@email.com" required />
             </label>
             <label class="full">
               Message
-              <textarea rows="5" placeholder="Message"></textarea>
+              <textarea rows="5" name="message" placeholder="Message" required></textarea>
             </label>
             <button type="submit">Submit</button>
           </form>
